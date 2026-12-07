@@ -3,16 +3,16 @@ services:
   # RELATIONAL DATABASE - ORACLE DB (ARM64 NATIVE FOR ME)
   # ----------------------------------------------------------------
   oracle-db:
-    image: https://oracle.com
+    image: gvenzl/oracle-free:latest
     container_name: oracle-database
     ports:
       - "${ORACLE_PORT:-1521}:1521"
     environment:
-      - ORACLE_PWD: ${ORACLE_PWD:-AdminPass123}
-      - ORACLE_CHARACTERSET: AL32UTF8
+      ORACLE_PASSWORD: ${ORACLE_PWD:-AdminPass123}
+      ORACLE_CHARACTERSET: AL32UTF8
     volumes:
-      - oracle_data: /opt/oracle/oradata
-      - ./docker/oracle-init: /container-entrypoint-initdb.d
+      - oracle_data:/opt/oracle/oradata
+      - ./docker/oracle-init:/container-entrypoint-initdb.d
     networks:
       - lingua_franca_net
     healthcheck:

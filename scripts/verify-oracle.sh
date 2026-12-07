@@ -1,4 +1,4 @@
-#!/usr/bin/bash
+#!/usr/bin/env bash
 set -euo pipefail
 
 CONTAINER_NAME="oracle-database"
@@ -10,7 +10,7 @@ echo "1. Starting Oracle Container via Docker Compose..."
 docker compose up -d oracle-db
 
 echo "2. Waiting for Oracle DB healthcheck to pass (this may take ~40s on first run)"
-until ["$(docker inspect -f '{{.State.Health.Status}}' "$CONTAINER_NAME" 2>/dev/null)" == "healthy" ]; do
+until [ "$(docker inspect -f '{{.State.Health.Status}}' "$CONTAINER_NAME" 2>/dev/null)" = "healthy" ]; do
     printf "."
     sleep 3
 done
