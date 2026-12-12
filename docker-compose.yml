@@ -22,11 +22,38 @@ services:
       retries: 10
       start_period: 40s
 
+  # ----------------------------------------------------------------
+  # NOSQL DATABASE - MONGODB (ARM64 & AMD64 NATIVE)
+  # ----------------------------------------------------------------
+  mongo-db:
+    image: mongo:8
+    container_name: mongo-database
+    ports:
+      - "${MONGO_PORT:-27017}:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PWD:-AdminPass123}
+      MONGO_INITDB_DATABASE: ${MONGO_DB:-lingua_franca}
+    volumes:
+      - mongo_data:/data/db
+      - ./docker/mongo-init:/docker-entrypoint-initdb.d
+    networks:
+      - lingua_franca_net
+    healthcheck:
+      test:
+        ["CMD", "mongosh", "--eval", "db.adminCommand('ping').ok", "--quiet"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 40s
+
 # -------------------------------------------------------------------
 # PERSISTENT VOLUMES (DATA IS PERSISTED AFTER STOPPING CONTAINERS)
 # -------------------------------------------------------------------
 volumes:
   oracle_data:
+    driver: local
+  mongo_data:
     driver: local
 
 # -------------------------------------------------------------------
