@@ -16,15 +16,22 @@ A spaced repetition web application to help me in my language learning journey.
 This application uses a hybrid database architecture managed via Docker Compose on an isolated bridge network (`lingua_franca_net`):
 
 - **Oracle Database (`oracle-db`):** Stores structured, relational data.
-- **MongoDB:** _(Planned)_ Stores unstructured/semi-structured document data.
+- **MongoDB:** Stores unstructured/semi-structured document data.
 
 ### Quick Start
 
 1. _(Optional)_ Create a `.env` file in the root directory to override default credentials and ports:
+
    ```env
    ORACLE_PWD=YourStrongPassword123
    ORACLE_PORT=1521
+
+   MONGO_USER=admin
+   MONGO_PWD=YourStrongPassword123
+   MONGO_DB=lingua_franca
+   MONGO_PORT=27017
    ```
+
 2. Start the database container in the background:
    ```bash
    docker compose up -d
@@ -66,6 +73,37 @@ Use these details to connect from your application or a GUI client (such as SQL 
 ```bash
 docker exec -it oracle-database sqlplus system/AdminPass123@//localhost:1521/FREEPDB1
 ```
+
+---
+
+### MongoDB
+
+- **Image:** `mongo:7.0`
+- **Container Name:** `mongo-database`
+- **Character Set:** `AL32UTF8`
+- **Initialization Scripts:** Any `.js` or `.sh` files placed in `./docker/mongo-init` run automatically when the volume is created for the first time.
+
+#### Environment Variables
+
+| Variable     | Description                                | Default Value   |
+| :----------- | :----------------------------------------- | :-------------- |
+| `MONGO_USER` | Root administrator username                | `admin`         |
+| `MONGO_PWD`  | Root administrator password                | `AdminPass123`  |
+| `MONGO_DB`   | Default target database name               | `lingua_franca` |
+| `MONGO_PORT` | Host port mapped to container port `27017` | `27017`         |
+
+#### Connection Details
+
+- **Connection URI (Host):** `mongodb://app_user:AppPassword123@localhost:27017/lingua_franca`
+- **Connection URI (Docker Network):** `mongodb://app_user:AppPassword123@mongo-db:27017/lingua_franca`
+
+**Connect via `mongosh` inside the container:**
+
+```bash
+docker exec -it mongo-database mongosh -u admin -p AdminPass123 --authenticationDatabase admin
+```
+
+---
 
 #### Stopping & Resetting
 
